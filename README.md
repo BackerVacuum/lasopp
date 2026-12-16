@@ -1,0 +1,140 @@
+### [➡️ free trading signals — daily picks](https://t.me/YOURBOT?start=gh_mvp)
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo.png" />
+    <img src="assets/logo-light.png" alt="Ebti" width="400" />
+  </picture>
+</p>
+
+<h1 align="center">Ebti</h1>
+
+<p align="center">
+  <strong>One story for every market.</strong><br />
+  Solana, Robinhood Chain, and a spreadsheet all become the same kind of sentence.
+</p>
+
+<p align="center">
+  <img alt="License" src="https://img.shields.io/badge/license-MIT-blue" />
+  <img alt="Node" src="https://img.shields.io/badge/node-%3E%3D22-339933" />
+  <img alt="Tests" src="https://github.com/Wangdev0/ebti/actions/workflows/test.yml/badge.svg" />
+</p>
+
+A Solana trade, a Robinhood Chain mint, and a buy in a brokerage file don’t look alike. Ebti reads all three and writes a single line you can read:
+
+> 2026-11-30 00:00 UTC — 7EqQ…F6nL on Solana swapped 2 SOL for 250 USDC.
+
+Every line still carries a proof. Change the record, and the proof no longer matches.
+
+## Try it
+
+Requires Node 22 or newer.
+
+```bash
+npm install
+npm test
+npm run demo
+```
+
+The demo builds a single log from the three samples and verifies it. It shows who did what, then prints: `All 8 records match their proof.`
+
+For your own files:
+
+```bash
+npx ebti build --out out/events.jsonl \
+  --solana fixtures/solana.json \
+  --robinhood fixtures/robinhood.json \
+  --file fixtures/trades.csv
+
+npx ebti show --events out/events.jsonl
+npx ebti report --events out/events.jsonl
+npx ebti verify --events out/events.jsonl
+```
+
+Use `show` for the story, `report` for a short count plus the story, `verify` to check that no row was edited, and `query` to print the raw records when you need the data.
+
+```bash
+npx ebti show --events out/events.jsonl --asset USDC
+npx ebti query --events out/events.jsonl --action swap
+```
+
+## What the demo says
+
+```text
+8 records.
+
+Where they came from
+  Robinhood Chain — 4
+  Solana — 2
+  Brokerage file — 1
+  File — 1
+
+What happened
+  swap — 3
+  mint — 2
+  buy — 1
+  list — 1
+  sell — 1
+
+In plain words
+2026-11-30 00:00 UTC — 7EqQ…F6nL on Solana swapped 2 SOL for 250 USDC.
+2026-11-30 00:01 UTC — 7EqQ…F6nL on Solana minted 1 WIDGET #1.
+2026-11-30 00:10 UTC — 0x11…1111 on Robinhood Chain minted 1 WIDGET #7.
+2026-11-30 00:11 UTC — 0x11…1111 on Robinhood Chain swapped 25 USDC for 0.001 ETH.
+2026-11-30 15:04 UTC — acct-1 in a brokerage file bought 10 AAPL for 25000 USD.
+```
+
+SOL appears as SOL, not lamports. USDC appears as USDC, and ETH appears as ETH. A stock with no decimals is left as the number in the file. If you know an asset’s decimals, set `decimals` on it.
+
+## The record underneath
+
+Each sentence comes from a single JSON record. The `id` is a hash of that record. The sample below is the first Solana swap.
+
+```json
+{
+  "id": "89fa49dc0383f184fec18af001d5ce51c2758ecb4e8a6a72cc52e7b2453ae378",
+  "venue": "solana",
+  "account": "7EqQdEULxWcraVx3mXKFjc84LhCkMG78XXQqHj3nF6nL",
+  "action": "swap",
+  "asset": { "kind": "token", "symbol": "USDC", "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v" },
+  "amount": "250000000",
+  "quoteAsset": { "kind": "native", "symbol": "SOL", "address": "native" },
+  "quoteAmount": "2000000000",
+  "time": "2026-11-30T00:00:00.000Z",
+  "proof": {
+    "method": "signature",
+    "ref": "5VERv8NMvzbJMEkV8xnrLkEaWRtSz9CosKDYjCJjBRnbJLgp8uirBgmQpjKhoR4tjF3ZpRzrFmBV6UjKdiSZkQUW",
+    "block": "312000111",
+    "chainId": "solana",
+    "contentHash": "89fa49dc0383f184fec18af001d5ce51c2758ecb4e8a6a72cc52e7b2453ae378"
+  }
+}
+```
+
+| Field | In the sentence |
+| --- | --- |
+| `account` | Who |
+| `action` | swapped, bought, sold, minted, moved, listed |
+| `asset` and `amount` | What they received or moved |
+| `quoteAsset` and `quoteAmount` | What they gave |
+| `time` | When, in UTC |
+| `proof` | The transaction or the file line it came from |
+
+Hash rules are in [docs/event-format.md](docs/event-format.md).
+
+## Where a row can come from
+
+- **Solana.** Wallet balance changes. One asset in and one asset out is a swap. A tiny SOL fee is ignored. A failed transaction is skipped.
+- **Robinhood Chain.** Chain id `4663`. Mints, swaps, and an explicit list, cancel, or fill.
+- **A file.** A CSV. Use the `venue` column to name the source, such as a brokerage export. Amounts are whole base units. Add `asset_decimals` when the file should be spoken in human units.
+
+## Proof
+
+`ebti verify` recomputes the hash. The proof points at the Solana signature, the Robinhood Chain transaction, or `file:line`. It does not re-run the chain. It tells you the row still matches the source it was sealed from.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
+
+
+### [➡️ free trading signals — daily picks](https://t.me/YOURBOT?start=gh_mvp)
